@@ -1,0 +1,88 @@
+###############################################################
+# ESCENARIO 3 – DISTRIBUIDO EN 3 NODOS
+# NODO 2 (10.6.101.158): Servicios Java y Node.js (prod + cons)
+# Broker en NODO 3 (10.6.101.149) – levantar primero
+# Comando: docker compose -f nodo2-docker-compose.yml up --build
+###############################################################
+version: "3.9"
+
+services:
+
+  # ─── PRODUCTORES JAVA ──────────────────────────────────────
+  prod_notifications:
+    build: ../services/java/prod_notifications
+    container_name: prod_notifications
+    environment:
+      RABBITMQ_HOST: "10.6.101.149"   # IP del Nodo 3 (broker)
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  prod_payments:
+    build: ../services/java/prod_payments
+    container_name: prod_payments
+    environment:
+      RABBITMQ_HOST: "10.6.101.149"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  # ─── PRODUCTOR NODE.JS ─────────────────────────────────────
+  prod_analytics:
+    build: ../services/nodejs/prod_analytics
+    container_name: prod_analytics
+    environment:
+      RABBITMQ_HOST: "10.6.101.149"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  # ─── CONSUMIDORES JAVA / NODE.JS ───────────────────────────
+  cons_inventory:
+    build: ../services/java/cons_inventory
+    container_name: cons_inventory
+    environment:
+      RABBITMQ_HOST: "10.6.101.149"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  cons_payments:
+    build: ../services/nodejs/cons_payments
+    container_name: cons_payments
+    environment:
+      RABBITMQ_HOST: "10.6.101.149"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  cons_notifications:
+    build: ../services/nodejs/cons_notifications
+    container_name: cons_notifications
+    environment:
+      RABBITMQ_HOST: "10.6.101.149"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+networks:
+  workshop_net:
+    driver: bridge

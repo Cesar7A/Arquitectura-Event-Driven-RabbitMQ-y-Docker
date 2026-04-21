@@ -1,0 +1,63 @@
+###############################################################
+# ESCENARIO 3 – DISTRIBUIDO EN 3 NODOS
+# NODO 1 (10.6.101.160): Servicios Python (prod + cons)
+# Broker en NODO 3 (10.6.101.149) – levantar primero
+# Comando: docker compose -f nodo1-docker-compose.yml up --build
+###############################################################
+version: "3.9"
+
+services:
+
+  # ─── PRODUCTORES PYTHON ────────────────────────────────────
+  prod_orders:
+    build: ../services/python/prod_orders
+    container_name: prod_orders
+    environment:
+      RABBITMQ_HOST: "10.6.101.149"   # IP del Nodo 3 (broker)
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  prod_inventory:
+    build: ../services/python/prod_inventory
+    container_name: prod_inventory
+    environment:
+      RABBITMQ_HOST: "10.6.101.149"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  # ─── CONSUMIDORES PYTHON ───────────────────────────────────
+  cons_orders:
+    build: ../services/python/cons_orders
+    container_name: cons_orders
+    environment:
+      RABBITMQ_HOST: "10.6.101.149"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  cons_analytics:
+    build: ../services/python/cons_analytics
+    container_name: cons_analytics
+    environment:
+      RABBITMQ_HOST: "10.6.101.149"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+networks:
+  workshop_net:
+    driver: bridge

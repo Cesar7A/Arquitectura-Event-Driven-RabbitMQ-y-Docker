@@ -1,0 +1,12 @@
+{
+  "name": "prod-analytics",
+  "version": "1.0.0",
+  "description": "Productor de eventos de analitica - Node.js",
+  "main": "producer.js",
+  "scripts": {
+    "start": "node producer.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.3"
+  }
+}

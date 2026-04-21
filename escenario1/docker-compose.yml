@@ -1,0 +1,188 @@
+###############################################################
+# ESCENARIO 1 – CENTRALIZADO
+# Todos los servicios corren en UN solo nodo: 10.6.101.160
+# Comando: docker compose -f docker-compose.yml up --build
+###############################################################
+version: "3.9"
+
+services:
+
+  # ─── BROKER ────────────────────────────────────────────────
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"    # AMQP
+      - "15672:15672"  # Panel de administración
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - workshop_net
+
+  # ─── PRODUCTORES ───────────────────────────────────────────
+  prod_orders:
+    build: ../services/python/prod_orders
+    container_name: prod_orders
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  prod_inventory:
+    build: ../services/python/prod_inventory
+    container_name: prod_inventory
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  prod_notifications:
+    build: ../services/java/prod_notifications
+    container_name: prod_notifications
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  prod_payments:
+    build: ../services/java/prod_payments
+    container_name: prod_payments
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  prod_analytics:
+    build: ../services/nodejs/prod_analytics
+    container_name: prod_analytics
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  # ─── CONSUMIDORES ──────────────────────────────────────────
+  cons_orders:
+    build: ../services/python/cons_orders
+    container_name: cons_orders
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  cons_analytics:
+    build: ../services/python/cons_analytics
+    container_name: cons_analytics
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  cons_inventory:
+    build: ../services/java/cons_inventory
+    container_name: cons_inventory
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  cons_payments:
+    build: ../services/nodejs/cons_payments
+    container_name: cons_payments
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+  cons_notifications:
+    build: ../services/nodejs/cons_notifications
+    container_name: cons_notifications
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - workshop_net
+    restart: unless-stopped
+
+volumes:
+  rabbitmq_data:
+
+networks:
+  workshop_net:
+    driver: bridge

@@ -1,0 +1,8 @@
+{
+  "name": "cons-notifications",
+  "version": "1.0.0",
+  "description": "Consumidor de notificaciones - Node.js",
+  "main": "consumer.js",
+  "scripts": { "start": "node consumer.js" },
+  "dependencies": { "amqplib": "^0.10.3" }
+}

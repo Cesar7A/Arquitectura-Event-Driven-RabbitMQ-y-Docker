@@ -1,0 +1,39 @@
+###############################################################
+# ESCENARIO 2 – DISTRIBUIDO EN 2 NODOS
+# NODO 2 (10.6.101.158): Broker RabbitMQ
+# Levantar este archivo PRIMERO, antes del Nodo 1
+# Comando: docker compose -f nodo2-docker-compose.yml up -d
+###############################################################
+version: "3.9"
+
+services:
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"    # AMQP – accesible desde 10.6.101.158:5672
+      - "15672:15672"  # Panel Web – http://10.6.101.158:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    # Permite conexiones desde cualquier host de la red local
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - workshop_net
+
+volumes:
+  rabbitmq_data:
+
+networks:
+  workshop_net:
+    driver: bridge
